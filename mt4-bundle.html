@@ -223,7 +223,12 @@
                 </ul>
             </div>
 
-            <button id="checkout-button">Buy Now — $99</button>
+            <button id="checkout-button" onclick="window.location='https://buy.stripe.com/cNi3cw1iq4HJ5FhffmaAw00'">Buy Now — £99</button>
+            
+            <div class="disclaimer" style="margin-top: 24px; padding: 20px; background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; font-size: 0.85rem; color: #aaa;">
+                <strong style="color: #ffc107;">⚠️ Important:</strong><br>
+                Trading involves significant risk. These strategies require minimum 100+ trades / 30+ days for statistical edge to manifest. Past backtest performance does not guarantee future results. Markets change — adapt or lose. Use in demo first. Not financial advice.
+            </div>
             
             <div class="guarantee">
                 <strong>30-Day Money-Back Guarantee</strong><br>
@@ -238,19 +243,8 @@
     </footer>
 
     <script>
-        // Stripe checkout integration
-        const checkoutButton = document.getElementById('checkout-button');
-        
-        checkoutButton.addEventListener('click', async () => {
-            checkoutButton.disabled = true;
-            checkoutButton.textContent = 'Redirecting to Stripe...';
-            
-            // Placeholder - Stripe session will be created server-side
-            // For now, redirect to a placeholder or show coming soon
-            alert('Stripe integration pending - server endpoint needed');
-            checkoutButton.disabled = false;
-            checkoutButton.textContent = 'Buy Now — $99';
-        });
+        // Stripe checkout via Payment Link
+        console.log('MT4 Strategy Bundle - Ready for checkout');
     </script>
 </body>
 </html>

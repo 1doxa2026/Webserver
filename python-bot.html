@@ -364,7 +364,12 @@ bot.<span class="function">run</span>()  <span class="comment"># Starts monitori
                 </ul>
             </div>
 
-            <button id="checkout-button">Buy Now — $149</button>
+            <button id="checkout-button" onclick="window.location='https://buy.stripe.com/fZufZiaT05LNc3FebiaAw01'">Buy Now — £149</button>
+            
+            <div class="disclaimer" style="margin-top: 24px; padding: 20px; background: rgba(255,193,7,0.1); border: 1px solid rgba(255,193,7,0.3); border-radius: 8px; font-size: 0.85rem; color: #aaa;">
+                <strong style="color: #ffc107;">⚠️ Important:</strong><br>
+                This bot requires technical setup (Python, API keys). Funding arbitrage opportunities vary by market conditions. Past performance is not indicative of future results. Requires active monitoring. Start with small capital. Not financial advice.
+            </div>
             
             <div class="guarantee">
                 <strong>30-Day Money-Back Guarantee</strong><br>
@@ -379,14 +384,8 @@ bot.<span class="function">run</span>()  <span class="comment"># Starts monitori
     </footer>
 
     <script>
-        const checkoutButton = document.getElementById('checkout-button');
-        checkoutButton.addEventListener('click', async () => {
-            checkoutButton.disabled = true;
-            checkoutButton.textContent = 'Redirecting to Stripe...';
-            alert('Stripe integration pending - server endpoint needed');
-            checkoutButton.disabled = false;
-            checkoutButton.textContent = 'Buy Now — $149';
-        });
+        // Stripe checkout via Payment Link
+        console.log('Python Funding Arbitrage Bot - Ready for checkout');
     </script>
 </body>
 </html>
