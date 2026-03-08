@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Trading Bot | Automated Funding Arbitrage</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, #0a0a0f 0%, #12121a 100%);
+            color: #fff;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 0 60px;
+        }
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+        h1 span {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.3rem;
+            max-width: 650px;
+            margin: 0 auto 40px;
+        }
+        .price-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 16px 32px;
+            border-radius: 50px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        .price-tag .current {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .price-tag .original {
+            font-size: 1.25rem;
+            color: #6b7280;
+            text-decoration: line-through;
+        }
+        .how-it-works {
+            padding: 60px 0;
+            border-top: 1px solid #1f1f2e;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 1.75rem;
+            margin-bottom: 40px;
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+        }
+        .step {
+            text-align: center;
+            padding: 32px 24px;
+            background: #13131f;
+            border: 1px solid #1f1f2e;
+            border-radius: 16px;
+        }
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 0 auto 16px;
+        }
+        .step h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .step p {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            padding: 60px 0;
+            border-top: 1px solid #1f1f2e;
+        }
+        .feature {
+            display: flex;
+            gap: 20px;
+            padding: 28px;
+            background: #13131f;
+            border: 1px solid #1f1f2e;
+            border-radius: 12px;
+        }
+        .feature-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+        .feature-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+        .feature-content p {
+            color: #9ca3af;
+            font-size: 0.95rem;
+        }
+        .code-preview {
+            background: #0d0d14;
+            border: 1px solid #1f1f2e;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 40px 0;
+            overflow-x: auto;
+        }
+        .code-preview pre {
+            color: #a5b4fc;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .code-preview .comment { color: #6b7280; }
+        .code-preview .keyword { color: #c084fc; }
+        .code-preview .string { color: #86efac; }
+        .code-preview .function { color: #60a5fa; }
+        .checkout {
+            background: linear-gradient(135deg, #13131f 0%, #1a1a2e 100%);
+            border: 1px solid #2d2d44;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .checkout h2 {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+        .checkout-desc {
+            color: #9ca3af;
+            max-width: 500px;
+            margin: 0 auto 40px;
+        }
+        .includes {
+            text-align: left;
+            max-width: 450px;
+            margin: 0 auto 32px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            padding: 28px;
+        }
+        .includes h4 {
+            color: #6366f1;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .includes ul {
+            list-style: none;
+        }
+        .includes li {
+            padding: 10px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #d1d5db;
+        }
+        .includes li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+        #checkout-button {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            border: none;
+            padding: 20px 56px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+        }
+        #checkout-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(99, 102, 241, 0.5);
+        }
+        #checkout-button:disabled {
+            background: #374151;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .guarantee {
+            margin-top: 28px;
+            padding: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .guarantee strong {
+            color: #10b981;
+        }
+        footer {
+            text-align: center;
+            padding: 60px 40px;
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 640px) {
+            h1 { font-size: 2.25rem; }
+            .price-tag .current { font-size: 1.75rem; }
+            .checkout { padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="badge">Advanced Automation</div>
+            <h1>Python <span>Funding Arbitrage Bot</span></h1>
+            <p class="subtitle">Automated crypto funding rate arbitrage across multiple exchanges. Capture yield while you sleep.</p>
+            <div class="price-tag">
+                <span class="current">$149</span>
+                <span class="original">$399</span>
+            </div>
+        </div>
+
+        <div class="how-it-works">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Connect Exchanges</h3>
+                    <p>Link Binance, Bybit, OKX via API keys</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Set Parameters</h3>
+                    <p>Configure risk limits and capital allocation</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Deploy Bot</h3>
+                    <p>Run locally or on cloud VPS 24/7</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Collect Yield</h3>
+                    <p>Earn funding rate differentials automatically</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-content">
+                    <h3>Real-Time Arbitrage</h3>
+                    <p>Monitors funding rates across exchanges and executes trades when spreads exceed thresholds.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🛡️</div>
+                <div class="feature-content">
+                    <h3>Built-in Risk Management</h3>
+                    <p>Position limits, stop-losses, and drawdown controls protect your capital automatically.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <div class="feature-content">
+                    <h3>Live Dashboard</h3>
+                    <p>Web interface showing positions, P&L, and funding rates in real-time.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔌</div>
+                <div class="feature-content">
+                    <h3>Multi-Exchange Support</h3>
+                    <p>Binance, Bybit, OKX, and Bitget APIs ready to connect out of the box.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🤖</div>
+                <div class="feature-content">
+                    <h3>Auto-Rebalancing</h3>
+                    <p>Automatically adjusts hedge ratios as market conditions change.</p>
+                </div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <div class="feature-content">
+                    <h3>Telegram Alerts</h3>
+                    <p>Get instant notifications for trades, errors, and daily P&L summaries.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="code-preview">
+            <pre><span class="comment"># Simple configuration</span>
+<span class="keyword">config</span> = {
+    <span class="string">"exchanges"</span>: [<span class="string">"binance"</span>, <span class="string">"bybit"</span>, <span class="string">"okx"</span>],
+    <span class="string">"min_spread"</span>: 0.001,  <span class="comment"># 0.1% minimum funding spread</span>
+    <span class="string">"max_position"</span>: 10000,  <span class="comment"># USD limit per trade</span>
+    <span class="string">"hedge_ratio"</span>: 1.0       <span class="comment"># Perfect hedge</span>
+}
+
+<span class="comment"># Start the bot</span>
+bot = <span class="function">FundingArbitrageBot</span>(config)
+bot.<span class="function">run</span>()  <span class="comment"># Starts monitoring and trading</span></pre>
+        </div>
+
+        <div class="checkout">
+            <h2>Get Instant Access</h2>
+            <p class="checkout-desc">Complete Python trading system with source code, documentation, and lifetime updates.</p>
+            
+            <div class="includes">
+                <h4>What's Included</h4>
+                <ul>
+                    <li>Core arbitrage engine (Python)</li>
+                    <li>Exchange connectors (Binance, Bybit, OKX, Bitget)</li>
+                    <li>Risk management module</li>
+                    <li>Web dashboard (Flask/React)</li>
+                    <li>Telegram notification bot</li>
+                    <li>Docker deployment files</li>
+                    <li>Setup guide & API documentation</li>
+                    <li>Backtesting framework</li>
+                    <li>Lifetime updates</li>
+                </ul>
+            </div>
+
+            <button id="checkout-button">Buy Now — $149</button>
+            
+            <div class="guarantee">
+                <strong>30-Day Money-Back Guarantee</strong><br>
+                Not satisfied? Full refund. No questions asked.
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 ClawBot Pro. All rights reserved.<br>
+        Trading involves risk. Past performance does not guarantee future results.
+    </footer>
+
+    <script>
+        const checkoutButton = document.getElementById('checkout-button');
+        checkoutButton.addEventListener('click', async () => {
+            checkoutButton.disabled = true;
+            checkoutButton.textContent = 'Redirecting to Stripe...';
+            alert('Stripe integration pending - server endpoint needed');
+            checkoutButton.disabled = false;
+            checkoutButton.textContent = 'Buy Now — $149';
+        });
+    </script>
+</body>
+</html>
